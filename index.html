@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent cards for EMEA · Issuing concept</title>
+<meta name="description" content="Concept prototype by Shri Nagarajan: how card issuing for AI agents changes in the UK and EEA.">
+<style>
+:root{
+  --bg:#f6f8fa;--surface:#fff;--border:#d5dbe1;--border-soft:#ebeef1;
+  --text:#30313d;--text-strong:#1a1b25;--muted:#596171;
+  --brand:#635bff;--brand-hover:#5851ea;--brand-soft:#f2f1ff;
+  --ok-bg:#d7f7c2;--ok:#006908;--bad-bg:#ffe7f2;--bad:#b3093c;
+  --warn-bg:#fcedb9;--warn:#8a2c00;--info-bg:#cff5f6;--info:#0055bc;--neutral-bg:#ebeef1;
+  --code-bg:#1a1f36;--code:#e3e8ee;--focus:0 0 0 3px rgba(99,91,255,.45);
+  --r:8px;--shadow:0 1px 1px rgba(0,0,0,.03),0 2px 5px rgba(48,49,61,.08);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#12131a;--surface:#1b1c26;--border:#3a3c4a;--border-soft:#2a2b37;
+  --text:#d8dae3;--text-strong:#f5f6fa;--muted:#a3a8b8;--brand:#8d86ff;--brand-hover:#a19bff;--brand-soft:#26244a;
+  --ok-bg:#103b16;--ok:#7fe08a;--bad-bg:#45101f;--bad:#ff9cbc;--warn-bg:#46300a;--warn:#ffc56b;--info-bg:#0b3340;--info:#7fd0ff;--neutral-bg:#2a2b37;
+  --code-bg:#0c0d14;--shadow:none}}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Ubuntu,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--brand)}a:hover{color:var(--brand-hover)}
+h1,h2,h3,h4{color:var(--text-strong);margin:0;font-weight:700;letter-spacing:-.01em}
+h1{font-size:24px;line-height:1.25}h2{font-size:16px}h3{font-size:14px}
+p{margin:0 0 8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.skip{position:absolute;left:8px;top:-60px;background:var(--surface);padding:8px 12px;border-radius:var(--r);z-index:10;box-shadow:var(--shadow)}
+.skip:focus{top:8px}
+:focus-visible{outline:none;box-shadow:var(--focus);border-radius:4px}
+
+.concept{background:var(--text-strong);color:var(--bg);font-size:13px;padding:8px 20px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
+.concept a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+@media (prefers-color-scheme:dark){.concept{background:#2a2b37;color:var(--text-strong)}}
+
+.top{position:sticky;top:0;z-index:5;background:var(--surface);border-bottom:1px solid var(--border-soft);display:flex;align-items:center;gap:16px;padding:10px 20px;flex-wrap:wrap}
+.crumb{font-weight:600;color:var(--text-strong);margin-right:auto;display:flex;align-items:center;gap:8px}
+.crumb span{color:var(--muted);font-weight:400}
+.mode{font-size:12px;font-weight:600;color:var(--warn);background:var(--warn-bg);border-radius:4px;padding:2px 6px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:var(--r);padding:2px;background:var(--bg)}
+.seg label{position:relative;cursor:pointer}
+.seg input{position:absolute;opacity:0;inset:0}
+.seg span{display:block;padding:6px 12px;border-radius:6px;font-weight:500;color:var(--muted);min-height:32px;line-height:20px}
+.seg input:checked+span{background:var(--surface);color:var(--text-strong);box-shadow:var(--shadow)}
+.seg input:focus-visible+span{box-shadow:var(--focus)}
+
+.shell{display:grid;grid-template-columns:220px minmax(0,1fr);max-width:1400px;margin:0 auto}
+nav.side{padding:20px 12px;position:sticky;top:57px;align-self:start}
+nav.side a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:6px;color:var(--text);text-decoration:none;font-weight:500;min-height:36px}
+nav.side a:hover{background:var(--border-soft)}
+nav.side a[aria-current=page]{color:var(--brand);background:var(--brand-soft)}
+nav.side svg{width:16px;height:16px;flex:none}
+nav.side .grp{font-size:12px;color:var(--muted);font-weight:600;padding:16px 10px 6px}
+main{padding:24px 24px 48px}
+.view[hidden]{display:none}
+.head{margin-bottom:20px;max-width:760px}
+.head p{color:var(--muted);font-size:15px;margin-top:6px}
+
+.card{background:var(--surface);border:1px solid var(--border-soft);border-radius:var(--r);box-shadow:var(--shadow)}
+.card>header{padding:14px 16px;border-bottom:1px solid var(--border-soft);display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
+.card>header p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.card .body{padding:16px}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--border-soft);border-radius:999px;padding:4px 12px 4px 4px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--brand-soft);color:var(--brand);font-weight:700;font-size:12px}
+
+.grid{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:16px;align-items:start}
+.right{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0 0 16px}
+legend,.lbl{font-weight:600;color:var(--text-strong);font-size:13px;margin-bottom:6px;padding:0;display:block}
+.hint{color:var(--muted);font-size:12.5px;margin-top:4px}
+select,input[type=number]{width:100%;font:inherit;font-size:16px;color:var(--text-strong);background:var(--surface);border:1px solid var(--border);border-radius:6px;padding:8px 10px;min-height:40px}
+select:focus-visible,input:focus-visible{border-color:var(--brand)}
+input[aria-invalid=true]{border-color:var(--bad)}
+.err{color:var(--bad);font-size:12.5px;margin-top:4px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.checks{display:grid;gap:2px}
+.check{display:flex;align-items:flex-start;gap:8px;padding:6px 0;cursor:pointer}
+.check input{width:16px;height:16px;margin:2px 0 0;accent-color:var(--brand);flex:none}
+.check small{display:block;color:var(--muted);font-size:12px}
+.task{background:var(--bg);border:1px solid var(--border-soft);border-radius:6px;padding:10px;font-size:13px}
+.task b{display:block;font-size:12px;color:var(--muted);font-weight:600}
+
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:600;border-radius:4px;padding:1px 6px;white-space:nowrap;line-height:18px}
+.b-ok{background:var(--ok-bg);color:var(--ok)}.b-bad{background:var(--bad-bg);color:var(--bad)}
+.b-warn{background:var(--warn-bg);color:var(--warn)}.b-info{background:var(--info-bg);color:var(--info)}.b-n{background:var(--neutral-bg);color:var(--muted)}
+
+.btn{font:inherit;font-weight:600;border-radius:6px;padding:8px 12px;min-height:36px;cursor:pointer;border:1px solid var(--border);background:var(--surface);color:var(--text-strong);box-shadow:0 1px 1px rgba(0,0,0,.04)}
+.btn:hover{background:var(--bg)}
+.btn-p{background:var(--brand);border-color:var(--brand);color:#fff}.btn-p:hover{background:var(--brand-hover)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-sm{padding:4px 10px;min-height:32px;font-size:13px}
+
+.alert{display:flex;gap:10px;align-items:flex-start;border-radius:6px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.alert svg{flex:none;width:16px;height:16px;margin-top:2px}
+.a-warn{background:var(--warn-bg);color:var(--warn)}.a-info{background:var(--info-bg);color:var(--info)}.a-bad{background:var(--bad-bg);color:var(--bad)}
+
+table{width:100%;border-collapse:collapse}
+th{font-size:12px;font-weight:600;color:var(--muted);text-align:left;padding:8px 16px;border-bottom:1px solid var(--border-soft);white-space:nowrap}
+td{padding:10px 16px;border-bottom:1px solid var(--border-soft);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mer{font-weight:600;color:var(--text-strong)}.sub{color:var(--muted);font-size:12.5px}
+.tableWrap{overflow-x:auto}
+
+.dec{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0}
+.dec .col{padding:16px}.dec .col+.col{border-left:1px solid var(--border-soft)}
+.outcome{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}
+.outcome h3{font-size:18px}
+.tl{list-style:none;padding:0;margin:14px 0 0;position:relative}
+.tl li{position:relative;padding:0 0 14px 28px}
+.tl li::before{content:"";position:absolute;left:8px;top:18px;bottom:0;width:2px;background:var(--border-soft)}
+.tl li:last-child::before{display:none}
+.tl .dot{position:absolute;left:0;top:1px;width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:11px;font-weight:700}
+.tl .t{font-weight:600;color:var(--text-strong);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tl p{color:var(--muted);font-size:13px;margin:2px 0 0}
+.d-ok{background:var(--ok-bg);color:var(--ok)}.d-bad{background:var(--bad-bg);color:var(--bad)}.d-n{background:var(--neutral-bg);color:var(--muted)}.d-wait{background:var(--warn-bg);color:var(--warn)}
+.push{border:1px solid var(--border);border-radius:14px;padding:14px;margin:12px 0;background:var(--bg);max-width:360px}
+.push .app{font-size:12px;color:var(--muted);display:flex;justify-content:space-between}
+.push p{color:var(--text-strong);margin:6px 0 10px;font-size:14px}
+.push .acts{display:flex;gap:8px;flex-wrap:wrap}
+.codehead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+pre{margin:0;background:var(--code-bg);color:var(--code);border-radius:6px;padding:12px;font:12px/1.55 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow:auto;max-height:340px}
+.empty{padding:32px 16px;text-align:center;color:var(--muted)}
+.empty h3{margin-bottom:4px}
+
+.meter{height:6px;background:var(--border-soft);border-radius:99px;overflow:hidden;margin:6px 0 4px}
+.meter i{display:block;height:100%;background:var(--brand);width:0;transition:width .3s}
+.meter.hot i{background:var(--bad)}
+
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.kpi .body{padding:16px}.kpi .v{font-size:26px;font-weight:700;color:var(--text-strong);font-variant-numeric:tabular-nums;margin:4px 0 2px}
+.kpi .l{font-size:13px;color:var(--muted)}
+.econ{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 110px;gap:12px;align-items:center;padding:10px 16px;border-bottom:1px solid var(--border-soft)}
+.bar:last-child{border-bottom:0}
+.bar .track{height:10px;background:var(--border-soft);border-radius:99px;overflow:hidden}
+.bar .track i{display:block;height:100%;background:var(--brand);border-radius:99px}
+.plan{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:16px}
+.plan ul,.qs ul{margin:8px 0 0;padding-left:18px}.plan li,.qs li{margin-bottom:6px}
+.wk{font-size:12px;font-weight:600;color:var(--brand)}
+.foot{color:var(--muted);font-size:12.5px;margin-top:24px;max-width:860px}
+
+@media (max-width:1100px){.grid{grid-template-columns:minmax(0,1fr)}.dec{grid-template-columns:minmax(0,1fr)}.dec .col+.col{border-left:0;border-top:1px solid var(--border-soft)}}
+@media (max-width:860px){
+  .shell{grid-template-columns:minmax(0,1fr)}
+  nav.side{position:static;display:flex;gap:4px;overflow-x:auto;padding:8px 12px;border-bottom:1px solid var(--border-soft);background:var(--surface)}
+  nav.side .grp{display:none}nav.side a{flex:none}
+  main{padding:16px}
+  .kpis,.plan,.econ{grid-template-columns:minmax(0,1fr)}
+  .bar{grid-template-columns:minmax(0,1fr) 100px}.bar .track{grid-column:1/-1;grid-row:2}
+}
+@media (max-width:600px){
+  .stack thead{display:none}.stack tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;padding:12px 16px;border-bottom:1px solid var(--border-soft)}
+  .stack td{border:0;padding:0}.stack td.num{text-align:right}.stack td.act{grid-column:1/-1}
+  .top{padding:8px 12px}.crumb{width:100%}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<div class="concept" role="note">
+  <span><strong>Concept prototype</strong> by Shri Nagarajan. Not a Stripe product. Sample data only, nothing is charged.</span>
+  <a href="brief.html">Read the one-page brief</a>
+</div>
+
+<header class="top">
+  <div class="crumb">Issuing <span>/</span> Agent cards <span class="mode">Sandbox</span></div>
+  <div class="seg" role="radiogroup" aria-label="Market">
+    <label><input type="radio" name="mkt" value="UK" checked><span>United Kingdom</span></label>
+    <label><input type="radio" name="mkt" value="EEA"><span>EEA</span></label>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="side" aria-label="Sections">
+    <div class="grp">Agent cards</div>
+    <a href="#simulator" data-v="simulator"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M1.5 6.5h13"/></svg>Authorisation simulator</a>
+    <a href="#economics" data-v="economics"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M2 13.5h12M4 11V7M8 11V3.5M12 11V5.5"/></svg>Economics</a>
+    <a href="#plan" data-v="plan"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 2.5h10v11H3zM5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>Launch plan</a>
+    <div class="grp">About</div>
+    <a href="brief.html"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 1.5h5.5L12 4v10.5H4z"/><path d="M9.5 1.5V4H12"/></svg>One-page brief</a>
+  </nav>
+
+  <main id="main" tabindex="-1">
+
+  <!-- SIMULATOR -->
+  <section class="view" id="v-simulator" aria-labelledby="h-sim">
+    <div class="head">
+      <h1 id="h-sim">Authorisation simulator</h1>
+      <p>Give an AI agent a card, then watch what happens to each purchase it tries to make. Every decision shows which step made it and why, including where UK and EEA rules on strong customer authentication (SCA) change the outcome.</p>
+    </div>
+    <ol class="steps" aria-label="How to use this">
+      <li>Pick an agent</li><li>Adjust its mandate</li><li>Send purchases and read the decision</li>
+    </ol>
+
+    <div class="grid">
+      <form class="card" id="mandate" novalidate aria-labelledby="h-mandate">
+        <header><div><h2 id="h-mandate">Agent mandate</h2><p>Spending controls set when the card is created</p></div><span class="badge b-ok" id="cardStatus">Active</span></header>
+        <div class="body">
+          <fieldset>
+            <label class="lbl" for="preset">Agent</label>
+            <select id="preset">
+              <option value="travel">Travel booking agent</option>
+              <option value="procure">Procurement agent</option>
+              <option value="shopper">Grocery shopping agent</option>
+            </select>
+            <div class="task" style="margin-top:8px"><b>Task in card metadata</b><span id="taskTxt"></span></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Card type</legend>
+            <label class="check"><input type="radio" name="ct" value="commercial"><span>Business card<small>Issued to a company. Outside the interchange caps.</small></span></label>
+            <label class="check"><input type="radio" name="ct" value="consumer"><span>Consumer card<small>Issued to a person. Interchange capped in region.</small></span></label>
+          </fieldset>
+
+          <fieldset aria-describedby="catErr">
+            <legend>Allowed merchant categories</legend>
+            <div class="checks" id="cats"></div>
+            <div class="alert a-warn" id="catErr" hidden role="status"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1 15 14H1zM7.25 6v4h1.5V6zm0 5v1.5h1.5V11z"/></svg>No categories selected, so every purchase will be declined.</div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Spending limits <span id="curLbl" style="font-weight:400;color:var(--muted)">(GBP)</span></legend>
+            <div class="two">
+              <div><label class="lbl" for="per" style="font-weight:500">Per purchase</label><input type="number" id="per" inputmode="decimal" min="1" step="10" aria-describedby="perErr"><div class="err" id="perErr" hidden>Enter an amount above zero.</div></div>
+              <div><label class="lbl" for="mon" style="font-weight:500">Per month</label><input type="number" id="mon" inputmode="decimal" min="1" step="50" aria-describedby="monErr"><div class="err" id="monErr" hidden>Enter an amount above zero.</div></div>
+            </div>
+            <div class="alert a-info" id="limWarn" hidden role="status" style="margin-top:10px"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm-.75 3h1.5v1.5h-1.5zm0 3h1.5v5h-1.5z"/></svg>The per-purchase limit is higher than the monthly limit, so the monthly limit will always apply first.</div>
+            <div style="margin-top:10px"><div class="sub" id="spentTxt"></div><div class="meter" id="spentMeter" role="progressbar" aria-label="Monthly limit used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
+          </fieldset>
+
+          <fieldset>
+            <legend>Rules</legend>
+            <label class="check"><input type="checkbox" id="region"><span>UK and EEA merchants only<small>Checked by the platform's webhook</small></span></label>
+            <label class="check"><input type="checkbox" id="single"><span>Single-use card<small>Closes after one approved purchase</small></span></label>
+            <label class="check"><input type="checkbox" id="corp"><span>Used through a dedicated corporate process<small>For example, a travel management system. Can qualify for the SCA secure corporate payment exemption.</small></span></label>
+          </fieldset>
+
+          <fieldset>
+            <legend>If the webhook doesn't answer within 2 seconds</legend>
+            <label class="check"><input type="radio" name="to" value="decline" checked><span>Decline<small>Safer for agents. Recommended.</small></span></label>
+            <label class="check"><input type="radio" name="to" value="approve"><span>Approve if within spending controls</span></label>
+          </fieldset>
+
+          <fieldset style="margin:0">
+            <label class="lbl" for="lang">Cardholder's language for approvals</label>
+            <select id="lang">
+              <option value="en">English</option><option value="de">Deutsch</option><option value="fr">Français</option><option value="nl">Nederlands</option><option value="es">Español</option>
+            </select>
+            <div class="hint">Used when a purchase needs the cardholder to approve it.</div>
+          </fieldset>
+        </div>
+      </form>
+
+      <div class="right">
+        <section class="card" aria-labelledby="h-att">
+          <header><div><h2 id="h-att">Purchase attempts</h2><p>Each one tests a different case. Send them in any order.</p></div>
+            <button type="button" class="btn btn-sm" id="reset">Reset month</button></header>
+          <div class="alert a-bad" id="closed" hidden role="status" style="margin:12px 16px 0"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm2.5 3.4 1.1 1.1L9.1 8l2.5 2.5-1.1 1.1L8 9.1l-2.5 2.5-1.1-1.1L6.9 8 4.4 5.5l1.1-1.1L8 6.9z"/></svg><span>This single-use card has been used. <button type="button" class="btn btn-sm" id="reissue" style="margin-left:6px">Issue a new card</button></span></div>
+          <div class="tableWrap">
+          <table class="stack">
+            <caption class="sr">Purchase attempts the agent can make</caption>
+            <thead><tr><th scope="col">Merchant</th><th scope="col">Tests</th><th scope="col" class="num">Amount</th><th scope="col"><span class="sr">Action</span></th></tr></thead>
+            <tbody id="atts"></tbody>
+          </table>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-dec">
+          <header><div><h2 id="h-dec" tabindex="-1">Decision</h2><p>Authentication, then spending controls, then the platform's webhook</p></div></header>
+          <div id="decEmpty" class="empty"><h3>No purchase sent yet</h3><p>Send one of the attempts above to see the full decision path.</p></div>
+          <div class="dec" id="dec" hidden>
+            <div class="col" aria-live="polite" id="decLive">
+              <div class="outcome"><h3 id="outTitle"></h3><span id="outBadge"></span></div>
+              <div class="sub" id="outSub"></div>
+              <div id="pushBox"></div>
+              <ol class="tl" id="tl"></ol>
+            </div>
+            <div class="col">
+              <div class="codehead"><span class="lbl" style="margin:0">Webhook payload</span><button type="button" class="btn btn-sm" id="copy">Copy</button></div>
+              <pre id="json" tabindex="0" aria-label="Webhook payload"></pre>
+              <div class="sub" id="fx" style="margin-top:8px"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="card" aria-labelledby="h-log">
+          <header><h2 id="h-log">This month</h2><span class="sub" id="logCount">0 attempts</span></header>
+          <div class="tableWrap">
+          <table class="stack">
+            <caption class="sr">Purchases attempted this month</caption>
+            <thead><tr><th scope="col">Merchant</th><th scope="col">Outcome</th><th scope="col" class="num">Amount</th></tr></thead>
+            <tbody id="log"><tr><td colspan="3" class="sub">Nothing yet.</td></tr></tbody>
+          </table>
+          </div>
+        </section>
+      </div>
+    </div>
+    <p class="foot">Merchants and amounts are invented. Event and field names follow Stripe's public Issuing documentation. Foreign amounts use fixed sample exchange rates. SCA notes are my reading of PSD2 and the UK SCA-RTS and would need validating with compliance.</p>
+  </section>
+
+  <!-- ECONOMICS -->
+  <section class="view" id="v-economics" aria-labelledby="h-econ" hidden>
+    <div class="head">
+      <h1 id="h-econ">Economics</h1>
+      <p>In the UK and EEA, consumer card interchange is capped at 0.2% for debit and prepaid and 0.3% for credit. Commercial cards sit outside the caps. The card mix decides how much an agent programme earns.</p>
+    </div>
+    <div class="econ">
+      <form class="card" id="econForm" novalidate aria-labelledby="h-in">
+        <header><h2 id="h-in">Inputs</h2></header>
+        <div class="body">
+          <fieldset><label class="lbl" for="vol">Monthly agent spend <span class="cur"></span></label><input type="number" id="vol" value="2000000" min="0" step="100000" inputmode="decimal"></fieldset>
+          <fieldset><label class="lbl" for="mix">Share on business cards (%)</label><input type="number" id="mix" value="70" min="0" max="100" step="5" inputmode="numeric"><div class="err" id="mixErr" hidden>Enter a value from 0 to 100.</div></fieldset>
+          <fieldset style="margin:0"><label class="lbl" for="crate">Assumed commercial interchange (%)</label><input type="number" id="crate" value="1.3" min="0" max="3" step="0.1" inputmode="decimal">
+          <div class="hint">A placeholder for modelling, not a published rate. Real rates vary by scheme, product and merchant.</div></fieldset>
+        </div>
+      </form>
+      <div>
+        <div class="kpis">
+          <div class="card kpi"><div class="body"><div class="l">Annual interchange, this mix</div><div class="v" id="kMix"></div></div></div>
+          <div class="card kpi"><div class="body"><div class="l">Same spend, all consumer</div><div class="v" id="kCon"></div></div></div>
+          <div class="card kpi"><div class="body"><div class="l">Uplift from the business mix</div><div class="v" id="kUp"></div></div></div>
+        </div>
+        <section class="card" aria-labelledby="h-cmp">
+          <header><h2 id="h-cmp">Annual interchange by card mix</h2></header>
+          <div id="bars"></div>
+        </section>
+        <section class="card" aria-labelledby="h-corr" style="margin-top:16px">
+          <header><div><h2 id="h-corr">Where the caps apply</h2><p>Consumer cards, online payments</p></div></header>
+          <div class="tableWrap"><table class="stack">
+            <caption class="sr">Interchange rules by payment corridor</caption>
+            <thead><tr><th scope="col">Card issued in</th><th scope="col">Merchant in</th><th scope="col">Rule</th></tr></thead>
+            <tbody>
+              <tr><td>UK</td><td>UK</td><td>UK IFR caps: 0.2% debit, 0.3% credit</td></tr>
+              <tr><td>EEA</td><td>EEA</td><td>EU IFR caps: 0.2% debit, 0.3% credit</td></tr>
+              <tr><td>UK</td><td>EEA</td><td>Outside both IFRs. Visa and Mastercard commitments to the European Commission cap online at 1.15% debit, 1.5% credit</td></tr>
+              <tr><td>EEA</td><td>UK</td><td>Outside both IFRs. The PSR has consulted on a cap, so check its current status</td></tr>
+            </tbody>
+          </table></div>
+        </section>
+      </div>
+    </div>
+  </section>
+
+  <!-- PLAN -->
+  <section class="view" id="v-plan" aria-labelledby="h-plan" hidden>
+    <div class="head">
+      <h1 id="h-plan">Launch plan</h1>
+      <p>Start with business platforms in the UK, prove the pattern with three design partners, then take it to one EEA market. Consumer agents follow once there's a step-up flow that people actually complete.</p>
+    </div>
+    <div class="plan">
+      <section class="card"><div class="body"><div class="wk">Days 1 to 30</div><h2>Listen and size</h2><ul>
+        <li>Shadow EMEA sales and solutions on ten live UK and EEA programmes</li>
+        <li>Map where launches stall today: KYB, card design approval, SCA, funding</li>
+        <li>Size agent-spend demand by vertical and card type</li></ul></div></section>
+      <section class="card"><div class="body"><div class="wk">Days 31 to 60</div><h2>Pick the wedge</h2><ul>
+        <li>Business cards for travel and procurement platforms, UK first</li>
+        <li>Agree with risk and compliance what a qualifying corporate process looks like</li>
+        <li>Spec task metadata, single-use defaults and the decoupled step-up</li></ul></div></section>
+      <section class="card"><div class="body"><div class="wk">Days 61 to 90</div><h2>Ship with partners</h2><ul>
+        <li>Three design partners live on agent cards in sandbox, one in production</li>
+        <li>Launch kit with product marketing: docs, sample webhook, compliance checklist</li>
+        <li>Go or no-go on the first EEA market</li></ul></div></section>
+    </div>
+    <section class="card" aria-labelledby="h-met" style="margin-bottom:16px">
+      <header><div><h2 id="h-met">What I'd measure</h2><p>North star: approved agent spend per live programme</p></div></header>
+      <div class="tableWrap"><table class="stack">
+        <thead><tr><th scope="col">Metric</th><th scope="col">Why it matters</th><th scope="col">Watch for</th></tr></thead>
+        <tbody>
+          <tr><td class="mer">Agent authorisation approval rate</td><td>Agents that get declined stop being trusted with spend</td><td>Controls set too tight at card creation</td></tr>
+          <tr><td class="mer">Step-up completion rate</td><td>Where SCA applies, this is the real conversion number</td><td>People ignoring approval requests mid-task</td></tr>
+          <tr><td class="mer">Time to first live agent card</td><td>The launch-speed promise, measured per programme</td><td>Compliance review becoming the critical path</td></tr>
+          <tr><td class="mer">Disputes per 1,000 agent authorisations</td><td>Shows agent spend is no riskier than human spend</td><td>Over-captures and wrong-amount disputes</td></tr>
+        </tbody>
+      </table></div>
+    </section>
+    <section class="card qs" aria-labelledby="h-q"><header><h2 id="h-q">Open questions</h2></header><div class="body"><ul>
+      <li><strong>Who initiated it?</strong> Does a purchase an agent starts count as payer-initiated under PSD2 and the UK SCA-RTS? A lot of the consumer design depends on that answer.</li>
+      <li><strong>Who carries the loss?</strong> When an agent buys the wrong thing inside its mandate, the dispute rules weren't written for that.</li>
+      <li><strong>Network tokens.</strong> When will Visa and Mastercard agent tokens be ready for EMEA issuers, and with what data?</li>
+      <li><strong>Consumer Duty.</strong> How the FCA's Consumer Duty applies to a consumer agent card in the UK.</li>
+    </ul></div></section>
+  </section>
+
+  </main>
+</div>
+
+<script>
+(function(){
+"use strict";
+var CATS={
+  airlines_air_carriers:["Airlines","4511"],hotels_motels_and_resorts:["Hotels","7011"],passenger_railways:["Rail","4112"],
+  eating_places_restaurants:["Restaurants","5812"],computer_software_stores:["Software","5734"],
+  stationery_office_supplies_printing_and_writing_paper:["Office supplies","5111"],grocery_stores_supermarkets:["Grocery","5411"],
+  miscellaneous_and_specialty_retail_stores:["Other retail","5999"]};
+var PRESETS={
+  travel:{id:"agent_travel_01",task:"Book flights, hotel and rail for the Amsterdam team offsite, 3 to 5 December.",ct:"commercial",cats:["airlines_air_carriers","hotels_motels_and_resorts","passenger_railways"],per:800,mon:3000,region:true,single:false,corp:true},
+  procure:{id:"agent_procure_07",task:"Renew design software licences and reorder office supplies for the Leeds office.",ct:"commercial",cats:["computer_software_stores","stationery_office_supplies_printing_and_writing_paper"],per:1000,mon:5000,region:true,single:false,corp:false},
+  shopper:{id:"agent_grocery_22",task:"Weekly grocery shop for a family of four.",ct:"consumer",cats:["grocery_stores_supermarkets"],per:150,mon:600,region:true,single:true,corp:false}};
+var ATTS=[
+  {m:"Northline Air",cat:"airlines_air_carriers",amt:412,cur:"GBP",cc:"GB",city:"London",risk:12,task:true,tests:"Happy path"},
+  {m:"Hotel Kanaal",cat:"hotels_motels_and_resorts",amt:286,cur:"EUR",cc:"NL",city:"Amsterdam",risk:18,task:true,tests:"Cross-border, euros"},
+  {m:"Eurolink Rail",cat:"passenger_railways",amt:96,cur:"EUR",cc:"FR",city:"Paris",risk:10,task:true,slow:true,tests:"Webhook too slow"},
+  {m:"Lumen Bistro",cat:"eating_places_restaurants",amt:64,cur:"GBP",cc:"GB",city:"Manchester",risk:9,task:false,tests:"Category not allowed"},
+  {m:"Cloudforge",cat:"computer_software_stores",amt:1240,cur:"EUR",cc:"IE",city:"Dublin",risk:15,task:true,tests:"Over purchase limit"},
+  {m:"Paperline Supplies",cat:"stationery_office_supplies_printing_and_writing_paper",amt:138,cur:"GBP",cc:"GB",city:"Leeds",risk:11,task:true,tests:"Business card, no exemption"},
+  {m:"Freshmart",cat:"grocery_stores_supermarkets",amt:82,cur:"GBP",cc:"GB",city:"Reading",risk:7,task:true,tests:"Consumer SCA step-up"},
+  {m:"Freshmart Local",cat:"grocery_stores_supermarkets",amt:18,cur:"GBP",cc:"GB",city:"Reading",risk:6,task:true,tests:"Low-value exemption"},
+  {m:"Unknown Merchant",cat:"miscellaneous_and_specialty_retail_stores",amt:420,cur:"USD",cc:"US",city:"Wilmington",risk:81,task:false,tests:"Outside region, high risk"}];
+var REGION=["GB","AT","BE","BG","HR","CY","CZ","DK","EE","FI","FR","DE","GR","HU","IS","IE","IT","LV","LI","LT","LU","MT","NL","NO","PL","PT","RO","SK","SI","ES","SE"];
+var FX={GBP:{GBP:1,EUR:0.86,USD:0.79},EUR:{GBP:1.16,EUR:1,USD:0.92}}; // FX[card][merchant] = card units per 1 merchant unit
+var LOC={en:"en-GB",de:"de-DE",fr:"fr-FR",nl:"nl-NL",es:"es-ES"};
+var PUSH={
+  en:{t:"Approve a purchase",b:function(a,m){return "Your agent wants to pay "+a+" to "+m+".";},y:"Approve",n:"Decline"},
+  de:{t:"Zahlung freigeben",b:function(a,m){return "Ihr Agent möchte "+a+" an "+m+" zahlen.";},y:"Freigeben",n:"Ablehnen"},
+  fr:{t:"Valider un paiement",b:function(a,m){return "Votre agent souhaite payer "+a+" à "+m+".";},y:"Valider",n:"Refuser"},
+  nl:{t:"Betaling goedkeuren",b:function(a,m){return "Je agent wil "+a+" betalen aan "+m+".";},y:"Goedkeuren",n:"Weigeren"},
+  es:{t:"Aprobar un pago",b:function(a,m){return "Tu agente quiere pagar "+a+" a "+m+".";},y:"Aprobar",n:"Rechazar"}};
+
+var $=function(id){return document.getElementById(id);};
+var esc=function(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});};
+var S={mkt:"UK",spent:0,used:false,last:null,n:0,pending:null,log:[]};
+function cardCur(){return S.mkt==="UK"?"GBP":"EUR";}
+function money(v,cur,loc){return new Intl.NumberFormat(loc||(S.mkt==="UK"?"en-GB":"en-IE"),{style:"currency",currency:cur,maximumFractionDigits:v%1?2:0}).format(v);}
+function toCard(a){return Math.round(a.amt*FX[cardCur()][a.cur]*100)/100;}
+function toEur(a){return a.amt*FX.EUR[a.cur];}
+
+/* build static lists */
+$("cats").innerHTML=Object.keys(CATS).map(function(k){return '<label class="check"><input type="checkbox" value="'+k+'"><span>'+CATS[k][0]+' <small style="display:inline">MCC '+CATS[k][1]+'</small></span></label>';}).join("");
+function renderAtts(){
+  $("atts").innerHTML=ATTS.map(function(a,i){
+    return '<tr><td><div class="mer">'+esc(a.m)+'</div><div class="sub">'+CATS[a.cat][0]+', '+esc(a.city)+' ('+a.cc+')</div></td>'+
+      '<td><span class="badge b-n">'+esc(a.tests)+'</span></td>'+
+      '<td class="num">'+money(a.amt,a.cur,"en-GB")+'</td>'+
+      '<td class="act" style="text-align:right"><button type="button" class="btn btn-sm send" data-i="'+i+'" aria-label="Send '+esc(a.m)+' purchase of '+money(a.amt,a.cur,"en-GB")+'">Send</button></td></tr>';
+  }).join("");
+}
+renderAtts();
+
+function read(){
+  var m={};
+  var ct=document.querySelector('input[name=ct]:checked');m.ct=ct?ct.value:"commercial";
+  m.cats=[].slice.call(document.querySelectorAll("#cats input:checked")).map(function(c){return c.value;});
+  m.per=parseFloat($("per").value);m.mon=parseFloat($("mon").value);
+  m.region=$("region").checked;m.single=$("single").checked;m.corp=$("corp").checked;
+  m.to=document.querySelector('input[name=to]:checked').value;m.lang=$("lang").value;
+  return m;
+}
+function validate(){
+  var m=read(),ok=true;
+  [["per",m.per],["mon",m.mon]].forEach(function(p){var bad=!(p[1]>0);$(p[0]).setAttribute("aria-invalid",bad);$(p[0]+"Err").hidden=!bad;if(bad)ok=false;});
+  $("catErr").hidden=m.cats.length>0;
+  $("limWarn").hidden=!(m.per>0&&m.mon>0&&m.per>m.mon);
+  $("corp").disabled=m.ct!=="commercial";if(m.ct!=="commercial")$("corp").checked=false;
+  meter(m);return ok;
+}
+function meter(m){
+  m=m||read();var cap=m.mon>0?m.mon:0,pct=cap?Math.min(100,S.spent/cap*100):0;
+  var el=$("spentMeter");el.querySelector("i").style.width=pct+"%";el.setAttribute("aria-valuenow",Math.round(pct));el.classList.toggle("hot",pct>=80);
+  $("spentTxt").textContent=money(S.spent,cardCur())+" of "+(cap?money(cap,cardCur()):"no limit set")+" used this month";
+}
+function status(){
+  var closed=read().single&&S.used;
+  $("cardStatus").textContent=closed?"Inactive":"Active";$("cardStatus").className="badge "+(closed?"b-bad":"b-ok");
+  $("closed").hidden=!closed;
+}
+function load(k){
+  var p=PRESETS[k];S.id=p.id;$("taskTxt").textContent=p.task;
+  document.querySelectorAll("input[name=ct]").forEach(function(r){r.checked=r.value===p.ct;});
+  document.querySelectorAll("#cats input").forEach(function(c){c.checked=p.cats.indexOf(c.value)>-1;});
+  $("per").value=p.per;$("mon").value=p.mon;$("region").checked=p.region;$("single").checked=p.single;$("corp").checked=p.corp;
+  reset();
+}
+function reset(){
+  S.spent=0;S.used=false;S.last=null;S.log=[];S.pending=null;
+  $("dec").hidden=true;$("decEmpty").hidden=false;renderLog();validate();status();lock(false);
+}
+function lock(on){document.querySelectorAll(".send").forEach(function(b){b.disabled=on;});}
+
+/* decision engine */
+function authStep(a,m,amtC){
+  var inRegion=REGION.indexOf(a.cc)>-1;
+  if(!inRegion)return{k:"skip",st:"ok",lbl:"Out of scope",why:"One leg out: the merchant is outside the UK and EEA, so SCA applies on a best-efforts basis only."};
+  if(m.ct==="commercial"&&m.corp)return{k:"skip",st:"ok",lbl:"Exempt",why:"Secure corporate payment: a business card used through a dedicated corporate process. The process itself has to meet the regulator's bar."};
+  if(toEur(a)<=30)return{k:"skip",st:"ok",lbl:"Exempt",why:"Low-value exemption: €30 or less ("+(S.mkt==="UK"?"the UK SCA-RTS keeps the euro figure":"EBA RTS")+"). Cumulative limits still apply, so a later purchase may need approval."};
+  if(m.ct==="commercial")return{k:"need",st:"wait",lbl:"Approval needed",why:"Business card outside a dedicated process. The issuer could exempt on transaction risk analysis, but the design can't rely on it, so the cardholder approves."};
+  return{k:"need",st:"wait",lbl:"Approval needed",why:"Consumer card, online purchase started by an agent. The agent can't complete a 3DS challenge, so the issuer asks the cardholder through decoupled authentication (EMV 3DS 2.2) while the agent waits."};
+}
+function controls(a,m,amtC){
+  if(m.single&&S.used)return{st:"bad",code:"card_inactive",why:"This single-use card was already used. Issue a new card for the next task."};
+  if(m.cats.indexOf(a.cat)<0)return{st:"bad",code:"spending_controls",why:CATS[a.cat][0]+" isn't an allowed category for this agent. The webhook is never called."};
+  if(amtC>m.per)return{st:"bad",code:"spending_controls",why:money(amtC,cardCur())+" is over the "+money(m.per,cardCur())+" per-purchase limit."};
+  if(S.spent+amtC>m.mon)return{st:"bad",code:"spending_controls",why:"This would take the month to "+money(S.spent+amtC,cardCur())+", over the "+money(m.mon,cardCur())+" limit."};
+  return{st:"ok",why:"Category allowed, within the per-purchase and monthly limits."};
+}
+function webhook(a,m){
+  if(a.slow)return m.to==="approve"?{st:"ok",timeout:true,why:"No answer within 2 seconds. Your fallback setting approves anything inside spending controls."}:{st:"bad",timeout:true,code:"webhook_timeout",why:"No answer within 2 seconds, so the fallback setting declines. The agent should retry once, then tell the user."};
+  if(m.region&&REGION.indexOf(a.cc)<0)return{st:"bad",code:"webhook_declined",why:"Merchant is in "+a.cc+". The mandate only allows UK and EEA merchants."};
+  if(S.last===a.m)return{st:"bad",code:"webhook_declined",why:"Same merchant straight after an approval. Likely an agent retry loop, so decline and ask the agent to confirm."};
+  if(a.risk>=75)return{st:"bad",code:"webhook_declined",why:"Risk score "+a.risk+" is over the platform's threshold of 75. Freeze the card and send it to a person to review."};
+  if(!a.task)return{st:"bad",code:"webhook_declined",why:"The merchant doesn't fit the task in the card's metadata. The agent has gone off-brief."};
+  return{st:"ok",why:"Merchant fits the task, low risk, no duplicate. Approved."};
+}
+
+function send(i){
+  if(!validate()){$("per").getAttribute("aria-invalid")==="true"?$("per").focus():$("mon").focus();return;}
+  var m=read(),a=ATTS[i],amtC=toCard(a);S.n++;
+  var p={a:a,m:m,amtC:amtC,auth:authStep(a,m,amtC),id:"iauth_1N"+(4000+S.n)};
+  S.pending=p;
+  if(p.auth.k==="need"){draw(p,"pending");lock(true);}else{finish(p,true);}
+  focusDecision();
+}
+function finish(p,authOk){
+  if(!authOk){p.out={ok:false,code:"authentication_failed",why:"The cardholder declined, so the purchase stops before spending controls."};draw(p,"done");record(p);return;}
+  p.ctl=controls(p.a,p.m,p.amtC);
+  if(p.ctl.st==="ok"){p.wh=webhook(p.a,p.m);}
+  var ok=p.ctl.st==="ok"&&p.wh.st==="ok";
+  p.out={ok:ok,code:ok?null:(p.ctl.st!=="ok"?p.ctl.code:p.wh.code),why:ok?p.wh.why:(p.ctl.st!=="ok"?p.ctl.why:p.wh.why)};
+  if(ok){S.spent+=p.amtC;S.last=p.a.m;if(p.m.single)S.used=true;}
+  draw(p,"done");record(p);
+}
+function record(p){S.pending=null;lock(false);S.log.unshift(p);renderLog();meter();status();}
+
+function dot(st){return{ok:["d-ok","✓"],bad:["d-bad","✕"],n:["d-n","-"],wait:["d-wait","…"]}[st];}
+function stepHTML(t,st,badge,why){var d=dot(st);return '<li><span class="dot '+d[0]+'" aria-hidden="true">'+d[1]+'</span><div class="t">'+t+(badge?' <span class="badge '+(st==="ok"?"b-ok":st==="bad"?"b-bad":st==="wait"?"b-warn":"b-n")+'">'+badge+'</span>':'')+'</div><p>'+why+'</p></li>';}
+function draw(p,phase){
+  $("decEmpty").hidden=true;$("dec").hidden=false;
+  var a=p.a,amtTxt=money(p.amtC,cardCur());
+  var authSt=phase==="pending"?"wait":(p.auth.k==="need"?(p.out.code==="authentication_failed"?"bad":"ok"):"ok");
+  var authBadge=phase==="pending"?"Waiting for cardholder":(p.auth.k==="need"?(authSt==="ok"?"Approved by cardholder":(p.expired?"Expired":"Declined by cardholder")):p.auth.lbl);
+  var html=stepHTML("1. Authentication (SCA)",authSt,authBadge,p.auth.why);
+  if(phase==="pending"||!p.ctl){html+=stepHTML("2. Spending controls","n",phase==="pending"?"Waiting":"Skipped",phase==="pending"?"Runs once the cardholder answers.":"Not reached.");html+=stepHTML("3. Platform webhook","n",phase==="pending"?"Waiting":"Skipped","Not reached yet.");}
+  else{
+    html+=stepHTML("2. Spending controls",p.ctl.st,p.ctl.st==="ok"?"Passed":"Declined",p.ctl.why);
+    html+=p.wh?stepHTML("3. Platform webhook",p.wh.st,p.wh.timeout?"Timed out":(p.wh.st==="ok"?"Approved":"Declined"),p.wh.why):stepHTML("3. Platform webhook","n","Skipped","Spending controls declined first, so the webhook isn't called.");
+  }
+  $("tl").innerHTML=html;
+  if(phase==="pending"){
+    $("outTitle").textContent="Waiting for the cardholder";$("outBadge").innerHTML='<span class="badge b-warn">Pending</span>';
+    $("outSub").textContent=a.m+", "+amtTxt+". The agent pauses the task until the cardholder answers.";
+    var L=PUSH[p.m.lang],amtL=money(p.amtC,cardCur(),LOC[p.m.lang]);
+    $("pushBox").innerHTML='<div class="push" role="group" aria-label="Approval request on the cardholder\'s phone"><div class="app"><span>Card app</span><span>now</span></div><p lang="'+p.m.lang+'"><strong>'+L.t+'</strong><br>'+esc(L.b(amtL,a.m))+'</p><div class="acts"><button type="button" class="btn btn-p btn-sm" id="pY" lang="'+p.m.lang+'">'+L.y+'</button><button type="button" class="btn btn-sm" id="pN" lang="'+p.m.lang+'">'+L.n+'</button><button type="button" class="btn btn-sm" id="pX">Simulate no reply</button></div></div>';
+    $("pY").onclick=function(){finish(p,true);focusDecision();};
+    $("pN").onclick=function(){finish(p,false);focusDecision();};
+    $("pX").onclick=function(){p.expired=true;p.auth.why+=" No reply within 5 minutes, so the request expired.";finish(p,false);p.out.why="The approval request expired. The agent should tell the user and offer to try again.";draw(p,"done");focusDecision();};
+    setTimeout(function(){var b=$("pY");if(b)b.focus();},50);
+  }else{
+    $("pushBox").innerHTML="";
+    $("outTitle").textContent=p.out.ok?"Approved":"Declined";
+    $("outBadge").innerHTML=p.out.ok?'<span class="badge b-ok">Succeeded</span>':'<span class="badge b-bad">'+esc(p.out.code)+'</span>';
+    $("outSub").textContent=a.m+", "+amtTxt+". "+p.out.why;
+  }
+  var ev={id:"evt_"+p.id.slice(6),type:"issuing_authorization.request",data:{object:{id:p.id,object:"issuing.authorization",amount:Math.round(p.amtC*100),currency:cardCur().toLowerCase(),merchant_amount:Math.round(a.amt*100),merchant_currency:a.cur.toLowerCase(),merchant_data:{name:a.m,category:a.cat,category_code:CATS[a.cat][1],city:a.city,country:a.cc},card:{id:"ic_"+p.m.ct.slice(0,3)+"_7Hd2",type:"virtual",metadata:{agent_id:S.id,task:$("taskTxt").textContent}}}}};
+  var tail=phase==="pending"?"\n\n// Not sent yet: waiting on authentication":(p.wh?(p.wh.timeout?"\n\n// No response within 2s. Fallback: "+(p.wh.st==="ok"?"approve":"decline"):"\n\n// Response\n"+JSON.stringify({approved:p.wh.st==="ok"},null,2)):"\n\n// Not sent: declined before the webhook");
+  $("json").textContent=JSON.stringify(ev,null,2)+tail;
+  $("fx").textContent=a.cur!==cardCur()?"Merchant charged "+money(a.amt,a.cur,"en-GB")+". Converted at a sample rate of "+FX[cardCur()][a.cur]+" to "+amtTxt+" on the card.":"";
+}
+function focusDecision(){var h=$("h-dec");if(window.matchMedia("(max-width:1100px)").matches)h.scrollIntoView({behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth",block:"start"});if(!document.getElementById("pY"))h.focus({preventScroll:true});}
+function renderLog(){
+  $("logCount").textContent=S.log.length+(S.log.length===1?" attempt":" attempts");
+  $("log").innerHTML=S.log.length?S.log.map(function(p){return '<tr><td><div class="mer">'+esc(p.a.m)+'</div></td><td><span class="badge '+(p.out.ok?"b-ok":"b-bad")+'">'+(p.out.ok?"Approved":"Declined")+'</span></td><td class="num">'+money(p.amtC,cardCur())+'</td></tr>';}).join(""):'<tr><td colspan="3" class="sub">Nothing yet.</td></tr>';
+}
+
+/* economics */
+function econ(){
+  var cur=cardCur(),v=Math.max(0,parseFloat($("vol").value)||0),mx=parseFloat($("mix").value),cr=Math.max(0,parseFloat($("crate").value)||0)/100;
+  var bad=!(mx>=0&&mx<=100);$("mixErr").hidden=!bad;$("mix").setAttribute("aria-invalid",bad);if(bad)return;
+  mx/=100;var con=0.002,mixV=v*12*(mx*cr+(1-mx)*con),allC=v*12*con,allB=v*12*cr,max=Math.max(mixV,allC,allB)||1;
+  document.querySelectorAll(".cur").forEach(function(e){e.textContent="("+cur+")";});
+  $("kMix").textContent=money(Math.round(mixV),cur);$("kCon").textContent=money(Math.round(allC),cur);
+  $("kUp").textContent=allC?(mixV/allC).toFixed(1)+"×":"-";
+  $("bars").innerHTML=[["All consumer (debit cap)",allC],["This mix",mixV],["All business",allB]].map(function(r){return '<div class="bar"><span>'+r[0]+'</span><div class="track" aria-hidden="true"><i style="width:'+(r[1]/max*100).toFixed(1)+'%"></i></div><span class="num" style="text-align:right;font-weight:600">'+money(Math.round(r[1]),cur)+'</span></div>';}).join("");
+}
+
+/* routing */
+function route(){
+  var v=(location.hash||"#simulator").slice(1);if(["simulator","economics","plan"].indexOf(v)<0)v="simulator";
+  ["simulator","economics","plan"].forEach(function(k){$("v-"+k).hidden=k!==v;});
+  document.querySelectorAll("nav.side a[data-v]").forEach(function(a){if(a.dataset.v===v)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current");});
+}
+
+/* events */
+$("preset").addEventListener("change",function(e){load(e.target.value);});
+$("mandate").addEventListener("change",function(e){if(e.target.id!=="preset"){validate();status();}});
+$("mandate").addEventListener("input",function(e){if(e.target.type==="number")validate();});
+$("mandate").addEventListener("submit",function(e){e.preventDefault();});
+$("atts").addEventListener("click",function(e){var b=e.target.closest(".send");if(b&&!b.disabled)send(+b.dataset.i);});
+$("reset").addEventListener("click",reset);
+$("reissue").addEventListener("click",function(){S.used=false;S.last=null;status();});
+$("copy").addEventListener("click",function(){var b=this;try{navigator.clipboard.writeText($("json").textContent).then(function(){b.textContent="Copied";setTimeout(function(){b.textContent="Copy";},1500);},function(){b.textContent="Select and copy";});}catch(err){b.textContent="Select and copy";}});
+document.querySelectorAll("input[name=mkt]").forEach(function(r){r.addEventListener("change",function(){
+  S.mkt=r.value;$("curLbl").textContent="("+cardCur()+")";
+  reset();econ();});});
+$("econForm").addEventListener("input",econ);$("econForm").addEventListener("submit",function(e){e.preventDefault();});
+window.addEventListener("hashchange",function(){route();$("main").focus({preventScroll:true});});
+load("travel");econ();route();
+})();
+</script>
+</body>
+</html>
