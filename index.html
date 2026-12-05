@@ -340,8 +340,8 @@ pre{margin:0;background:var(--code-bg);color:var(--code);border-radius:6px;paddi
             <tbody>
               <tr><td>UK</td><td>UK</td><td>UK IFR caps: 0.2% debit, 0.3% credit</td></tr>
               <tr><td>EEA</td><td>EEA</td><td>EU IFR caps: 0.2% debit, 0.3% credit</td></tr>
-              <tr><td>UK</td><td>EEA</td><td>Outside both IFRs. Visa and Mastercard commitments to the European Commission cap online at 1.15% debit, 1.5% credit</td></tr>
-              <tr><td>EEA</td><td>UK</td><td>Outside both IFRs. The PSR has consulted on a cap, so check its current status</td></tr>
+              <tr><td>UK</td><td>EEA</td><td>Outside both IFRs. Visa and Mastercard commitments to the European Commission, extended to November 2029, cap online at 1.15% debit, 1.5% credit</td></tr>
+              <tr><td>EEA</td><td>UK</td><td>Outside both IFRs. The High Court upheld the PSR's power to cap these in January 2026; the cap itself is still being set</td></tr>
             </tbody>
           </table></div>
         </section>
@@ -489,7 +489,7 @@ function authStep(a,m,amtC){
   var inRegion=REGION.indexOf(a.cc)>-1;
   if(!inRegion)return{k:"skip",st:"ok",lbl:"Out of scope",why:"One leg out: the merchant is outside the UK and EEA, so SCA applies on a best-efforts basis only."};
   if(m.ct==="commercial"&&m.corp)return{k:"skip",st:"ok",lbl:"Exempt",why:"Secure corporate payment: a business card used through a dedicated corporate process. The process itself has to meet the regulator's bar."};
-  if(toEur(a)<=30)return{k:"skip",st:"ok",lbl:"Exempt",why:"Low-value exemption: €30 or less ("+(S.mkt==="UK"?"the UK SCA-RTS keeps the euro figure":"EBA RTS")+"). Cumulative limits still apply, so a later purchase may need approval."};
+  if(S.mkt==="UK"?a.amt*FX.GBP[a.cur]<=25:toEur(a)<=30)return{k:"skip",st:"ok",lbl:"Exempt",why:"Low-value exemption: "+(S.mkt==="UK"?"£25 or less under the UK SCA-RTS, up to £85 or five payments since the last authentication":"€30 or less under the EBA RTS, up to €100 or five payments since the last authentication")+". Cumulative limits still apply, so a later purchase may need approval."};
   if(m.ct==="commercial")return{k:"need",st:"wait",lbl:"Approval needed",why:"Business card outside a dedicated process. The issuer could exempt on transaction risk analysis, but the design can't rely on it, so the cardholder approves."};
   return{k:"need",st:"wait",lbl:"Approval needed",why:"Consumer card, online purchase started by an agent. The agent can't complete a 3DS challenge, so the issuer asks the cardholder through decoupled authentication (EMV 3DS 2.2) while the agent waits."};
 }
